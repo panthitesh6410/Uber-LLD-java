@@ -1,0 +1,39 @@
+Uber is a cab-service application, which lets user create a trip from a source location to a
+destination location.
+The application has the following features:
+1. User can create a trip by providing source and destination location.
+2. Driver will get allocated to a trip based on the proximity to the source location.
+3. Pricing of the trip is calculated based on the distance between source and destination location.
+
+Functional Requirements:
+1. allow users to create trips
+2. allocate drivers to trips based on proximity
+3. calculate trip pricing based on distance
+
+Non-functional Requirements:
+1. Availability: The system should be available 24/7 to allow users to create trips at any time.
+2. Scalability: The system should be able to handle a large number of users and trips
+
+Additional Requirements:
+1. Allow multiple stops in a trip
+2. Subscription based pricing and driver matching
+3. Integration with payment gateways
+
+Entities/Classes:
+User: String userId(UUID), String name, String phoneNumber, String rating, Location location.
+Driver: String driverId(UUID), String driverName, String rating, String phoneNumber, Vehicle vehicle, Location currentLocation, DriverStatus status.
+DriverStatus: Enum (AVAILABLE, UNAVAILABLE, ON_TRIP).
+Vehicle: String company, String model, String color, String licensePlate.
+Trip: String tripId(UUID), User user, Driver driver, Location source, Location destination, Timestamp startTime, TimeStamp endTime, double price, TripStatus status.
+TripStatus: Enum (REQUESTED, ALLOCATED, IN_PROGRESS, COMPLETED, CANCELLED).
+Location: double latitude, double longitude.
+UserManager: Map<String, User> users, void createUser(String name, String phoneNumber), User getUser(String userId).
+DriverManager: Map<String, Driver> drivers, void createDriver(String name, String phoneNumber, Vehicle vehicle), Driver getDriver(String driverId), List<Driver> findNearbyDrivers(Location location).
+TripManager: Map<String, Trip> trips, void createTrip(String userId, Location source, Location destination), Trip getTrip(String tripId).
+IPriceStrategy: double calculatePrice(Location source, Location destination).
+DefaultPriceStrategy: implements IPriceStrategy, double calculatePrice(Location source, Location destination).
+LocationBasedPriceStrategy: implements IPriceStrategy, double calculatePrice(Location source, Location destination).
+IDriverMatchingStrategy: Driver findDriver(Location source, List<Driver> drivers).
+ProximityDriverMatchingStrategy: implements IDriverMatchingStrategy, Driver findDriver(Location source, List<Driver> drivers).
+RatingBasedDriverMatchingStrategy: implements IDriverMatchingStrategy, Driver findDriver(Location source, List<Driver> drivers).
+UberApplication: UserManager userManager, DriverManager driverManager, TripManager tripManager, IPriceStrategy priceStrategy, IDriverMatchingStrategy driverMatchingStrategy, void createTrip(String userId, Location source, Location destination), void allocateDriverToTrip(String tripId).
